@@ -1,0 +1,49 @@
+{
+  "topics": [
+    "חיפוש",
+    "הודעות",
+    "אונבורדינג"
+  ],
+  "dashboards": {
+    "חיפוש/smart_search.html": {
+      "owner": "דנה לוי",
+      "audience": [
+        "PM",
+        "רמ\"ד"
+      ]
+    },
+    "חיפוש/search_quality.html": {
+      "owner": "דנה לוי",
+      "audience": [
+        "PM"
+      ]
+    },
+    "הודעות/messages_v2.html": {
+      "owner": "נועה כהן",
+      "audience": [
+        "PM",
+        "רע\"ן"
+      ]
+    },
+    "הודעות/notifications.html": {
+      "owner": "נועה כהן",
+      "audience": [
+        "PM"
+      ]
+    },
+    "אונבורדינג/onboarding_funnel.html": {
+      "owner": "דנה לוי",
+      "audience": [
+        "PM",
+        "רש\"צ"
+      ]
+    },
+    "weekly_kpis.html": {
+      "owner": "צוות האנליסטים",
+      "audience": [
+        "רע\"ן",
+        "רמ\"ד"
+      ]
+    }
+  }
+}

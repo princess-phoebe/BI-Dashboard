@@ -1,0 +1,532 @@
+/* ==========================================================================
+   Dashboard stylesheet (inlined into the generated HTML by layout.py).
+
+   Parts 1-2 are ported from the design system's dashboard-shell.html (tokens and
+   bi-* classes). One rename: the shell's green ramp (--green-N) is called --primary-N
+   here, because the primary colour is selectable (part 1c). The values are unchanged. Part 3 holds the additions this framework needs
+   on top of the shell: collapsible navigation, sections, takeaways, search
+   states, per-category pages, the dark theme and print rules. Additions use the same tokens.
+
+   No external resources: no imported stylesheets, no remote URLs, no web fonts.
+   Heebo is embedded by layout.py as base64 data (assets/fonts), not fetched.
+   ========================================================================== */
+
+/* ============ 1. Design tokens (BI Dashboard design system, light theme) ============ */
+:root{
+  /* grounds */
+  --canvas:#ebebed; --surface:#ffffff; --surface-shell:#f7f7f7; --surface-sunken:#ececee; --line:#e6e6e6;
+  /* text */
+  --ink:#111111; --ink-muted:#6b716f; --on-brand:#ffffff;
+  /* primary ramp: green, the design system's colour (part 1c holds the other palettes) */
+  --primary-100:#e8f3ec; --primary-400:#60bd91; --primary-600:#227d52; --primary-700:#1d6847; --primary-800:#175a3c; --primary-900:#14432d;
+  /* roles */
+  --brand:var(--primary-700); --brand-hover:var(--primary-800); --ink-brand:var(--primary-900); --focus-ring:var(--primary-700);
+  --feature-start:var(--primary-900); --feature-end:var(--primary-600);
+  /* status (badges and deltas only, always with their word); fixed, whatever the palette */
+  --success-bg:#e8f3ec; --success-ink:#1d6847;
+  --warning-bg:#fff4e0; --warning-ink:#8a5a00;
+  --danger-bg:#fbe9e8; --danger-ink:#b3261e;
+  /* data (charts fill the slots; listed so widgets share one palette) */
+  --chart-grid:var(--line); --chart-hatch:#7a8682;
+  --chart-cat-1:var(--primary-600); --chart-cat-2:#3a6fd0; --chart-cat-3:#d06c1e; --chart-cat-4:#c24f8a; --chart-cat-5:#a3830a;
+  /* type */
+  --font-sans:"Heebo","Arial Hebrew",ui-sans-serif,system-ui,sans-serif;
+  /* spacing, 4px base */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px;
+  /* radii */
+  --radius-xs:4px; --radius-sm:8px; --radius-md:12px; --radius-lg:20px; --radius-xl:28px; --radius-full:999px;
+  /* sizes */
+  --size-sidebar:232px; --control-sm:32px; --control-md:40px; --control-lg:48px;
+  /* shadows: the frame and pop-overs only */
+  --shadow-frame:0 24px 48px -16px rgba(17,17,17,0.10); --shadow-pop:0 6px 16px rgba(17,17,17,0.10);
+
+  /* --- framework additions (not in the original shell) ---
+     "Next step" takeaway tag: the product spec asks for a blue tag, and the design
+     system has no blue status pair, so this one is derived from --chart-cat-2. */
+  --info-bg:#e8effb; --info-ink:#2a56a8;
+  /* Totals in a waterfall chart: the ramp's deep step. */
+  --chart-total:var(--primary-900);
+  /* Heatmap ramp (one hue, light to dark) and the text that reads on each end. */
+  --heat-low:var(--primary-100); --heat-high:var(--primary-800); --heat-ink:var(--ink); --heat-ink-strong:var(--on-brand);
+  /* Text on a tile of each chart colour (treemap). */
+  --chart-on-1:#ffffff; --chart-on-2:#ffffff; --chart-on-3:#111111; --chart-on-4:#ffffff; --chart-on-5:#111111;
+}
+
+/* ============ 1b. Dark theme (framework addition) ============
+   The design system ships a light theme only. This set is derived from its green ramp:
+   green-tinted dark grounds, the same brand greens, and lighter steps of the five chart
+   colours (checked for contrast and colour-blind separation on the dark card surface).
+   layout.py can override any of these through DashboardBuilder(dark_tokens={...}). */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  /* grounds: canvas darkest, the frame and cards one step up from the well */
+  --canvas:#0b100e; --surface:#1a2420; --surface-shell:#121a17; --surface-sunken:#26332d; --line:#2c3a34;
+  /* text */
+  --ink:#eef3f0; --ink-muted:#9aa8a1; --on-brand:#ffffff;
+  /* primary ramp: 100 becomes a deep tint for hovers and soft fills, the rest keep their place */
+  --primary-100:#1e3a2c; --primary-400:#60bd91; --primary-600:#227d52; --primary-700:#2a8d5e; --primary-800:#34a06c; --primary-900:#14432d;
+  /* roles: fills keep a deep green under white text; text, icons and rings take the light step */
+  --brand:var(--primary-400); --brand-hover:var(--primary-800); --ink-brand:var(--primary-400); --focus-ring:var(--primary-400);
+  --feature-start:var(--primary-900); --feature-end:var(--primary-600);
+  /* status */
+  --success-bg:#1e3a2c; --success-ink:#60bd91;
+  --warning-bg:#3a2e12; --warning-ink:#f0c46a;
+  --danger-bg:#3d1f1d; --danger-ink:#f2938c;
+  --info-bg:#1c2c4a; --info-ink:#8fb4f5;
+  /* data */
+  --chart-grid:var(--line); --chart-hatch:#8a9892;
+  --chart-cat-1:#3fae7a; --chart-cat-2:#6f9df2; --chart-cat-3:#de7d2e; --chart-cat-4:#d96fa6; --chart-cat-5:#bf9820;
+  --chart-total:#a9d9c0;
+  /* In the dark theme a higher value is a brighter cell. */
+  --heat-low:var(--primary-100); --heat-high:var(--primary-400); --heat-ink:var(--ink); --heat-ink-strong:var(--canvas);
+  --chart-on-1:var(--canvas); --chart-on-2:var(--canvas); --chart-on-3:var(--canvas); --chart-on-4:var(--canvas); --chart-on-5:var(--canvas);
+  /* shadows */
+  --shadow-frame:0 24px 48px -16px rgba(0,0,0,0.55); --shadow-pop:0 6px 16px rgba(0,0,0,0.45);
+}
+/* Brand-filled controls keep a deep fill in the dark theme, so white text stays readable. */
+:root[data-theme="dark"] .bi-btn--primary,
+:root[data-theme="dark"] .bi-skip{background:var(--primary-600);color:var(--on-brand)}
+:root[data-theme="dark"] .bi-btn--primary:hover{background:var(--primary-700);color:var(--on-brand)}
+:root[data-theme="dark"] .bi-btn--outline{border-color:var(--primary-400)}
+:root[data-theme="dark"] .bi-toast{color:var(--canvas)}
+
+/* ============ 1c. Primary colour palettes (framework addition) ============
+   DashboardBuilder(palette=...) writes the name into <html data-palette="...">.
+   "green" is the set above. Each palette below is the same ramp in another hue:
+   every step keeps the green step's contrast (pink, purple, blue) or a slightly
+   lighter one that still passes 4.5:1 under white text (orange, teal), and the dark
+   grounds take the palette's tint. Chart colours 2-5 stay as they are, except where
+   one would sit too close to the primary; that slot takes a free hue instead. Every
+   set was checked like the green one: contrast, and colour-blind separation of
+   neighbouring chart colours, in the light and in the dark theme.
+   Status colours (success / warning / danger / info) never follow the palette. */
+:root[data-palette="pink"]{
+  --primary-100:#faedf2; --primary-400:#e991b4; --primary-600:#bc3e7a; --primary-700:#a62967; --primary-800:#931d5a; --primary-900:#6d1943;
+  --chart-cat-2:#3a6fd0; --chart-cat-3:#d06c1e; --chart-cat-4:#8459c3; --chart-cat-5:#a3830a;
+  --chart-on-1:#ffffff; --chart-on-2:#ffffff; --chart-on-3:#111111; --chart-on-4:#ffffff; --chart-on-5:#111111;
+}
+:root[data-palette="pink"][data-theme="dark"]{
+  --canvas:#120e0f; --surface:#291f23; --surface-shell:#1e1719; --surface-sunken:#3a2d31; --line:#413438;
+  --ink:#f6f0f2; --ink-muted:#afa1a6; --chart-hatch:#a09296;
+  --primary-100:#472d37; --primary-400:#e991b4; --primary-600:#bc3e7a; --primary-700:#cd4f88; --primary-800:#e1619a; --primary-900:#6d1943;
+  --chart-cat-1:#e3639c; --chart-cat-2:#6f9df2; --chart-cat-3:#de7d2e; --chart-cat-4:#a781e4; --chart-cat-5:#bf9820; --chart-total:#f3c1d3;
+  --chart-on-1:var(--canvas); --chart-on-2:var(--canvas); --chart-on-3:var(--canvas); --chart-on-4:var(--canvas); --chart-on-5:var(--canvas);
+}
+:root[data-palette="purple"]{
+  --primary-100:#f2eef9; --primary-400:#bb9ee7; --primary-600:#8754c5; --primary-700:#7541af; --primary-800:#6832a1; --primary-900:#521d85;
+  --chart-cat-2:#176f46; --chart-cat-3:#d06c1e; --chart-cat-4:#c24f8a; --chart-cat-5:#a3830a;
+  --chart-on-1:#ffffff; --chart-on-2:#ffffff; --chart-on-3:#111111; --chart-on-4:#ffffff; --chart-on-5:#111111;
+}
+:root[data-palette="purple"][data-theme="dark"]{
+  --canvas:#100e13; --surface:#242029; --surface-shell:#1a171e; --surface-sunken:#332f3a; --line:#3a3541;
+  --ink:#f3f1f6; --ink-muted:#a7a3af; --chart-hatch:#97929f;
+  --primary-100:#3a3048; --primary-400:#bb9ee7; --primary-600:#8754c5; --primary-700:#9663d5; --primary-800:#a775e9; --primary-900:#521d85;
+  --chart-cat-1:#ab79ec; --chart-cat-2:#3fae7a; --chart-cat-3:#de7d2e; --chart-cat-4:#d96fa6; --chart-cat-5:#bf9820; --chart-total:#d7c8f2;
+  --chart-on-1:var(--canvas); --chart-on-2:var(--canvas); --chart-on-3:var(--canvas); --chart-on-4:var(--canvas); --chart-on-5:var(--canvas);
+}
+:root[data-palette="orange"]{
+  --primary-100:#f9efe8; --primary-400:#f0965c; --primary-600:#c25400; --primary-700:#b04700; --primary-800:#983900; --primary-900:#712807;
+  --chart-cat-2:#c24f8a; --chart-cat-3:#3a6fd0; --chart-cat-4:#227d52; --chart-cat-5:#a87eeb;
+  --chart-on-1:#ffffff; --chart-on-2:#ffffff; --chart-on-3:#ffffff; --chart-on-4:#ffffff; --chart-on-5:#111111;
+}
+:root[data-palette="orange"][data-theme="dark"]{
+  --canvas:#120e0c; --surface:#29201b; --surface-shell:#1e1713; --surface-sunken:#3a2e28; --line:#41342e;
+  --ink:#f6f0ee; --ink-muted:#b0a29c; --chart-hatch:#a0928c;
+  --primary-100:#482e24; --primary-400:#f0965c; --primary-600:#c25400; --primary-700:#ce5a00; --primary-800:#e8670a; --primary-900:#712807;
+  --chart-cat-1:#e37319; --chart-cat-2:#d96fa6; --chart-cat-3:#6f9df2; --chart-cat-4:#3fae7a; --chart-cat-5:#8e69c9; --chart-total:#f1c5ac;
+  --chart-on-1:var(--canvas); --chart-on-2:var(--canvas); --chart-on-3:var(--canvas); --chart-on-4:var(--canvas); --chart-on-5:var(--canvas);
+}
+:root[data-palette="teal"]{
+  --primary-100:#e5f3f5; --primary-400:#4fbac4; --primary-600:#00828a; --primary-700:#00737b; --primary-800:#006168; --primary-900:#08464b;
+  --chart-cat-1:#0098a2; --chart-cat-2:#3a6fd0; --chart-cat-3:#d06c1e; --chart-cat-4:#c24f8a; --chart-cat-5:#a3830a;
+  --chart-on-1:#111111; --chart-on-2:#ffffff; --chart-on-3:#111111; --chart-on-4:#ffffff; --chart-on-5:#111111;
+}
+:root[data-palette="teal"][data-theme="dark"]{
+  --canvas:#0a1010; --surface:#182325; --surface-shell:#111a1a; --surface-sunken:#233334; --line:#293a3b;
+  --ink:#ecf3f3; --ink-muted:#97a8a9; --chart-hatch:#889899;
+  --primary-100:#14393d; --primary-400:#4fbac4; --primary-600:#00828a; --primary-700:#008b94; --primary-800:#0c9ca7; --primary-900:#08464b;
+  --chart-cat-1:#21b1bc; --chart-cat-2:#4b7dd6; --chart-cat-3:#de7d2e; --chart-cat-4:#d96fa6; --chart-cat-5:#bf9820; --chart-total:#9dd9de;
+  --chart-on-1:var(--canvas); --chart-on-2:var(--canvas); --chart-on-3:var(--canvas); --chart-on-4:var(--canvas); --chart-on-5:var(--canvas);
+}
+:root[data-palette="blue"]{
+  --primary-100:#eaf1fa; --primary-400:#88aee6; --primary-600:#246cd0; --primary-700:#1a59b2; --primary-800:#144d9b; --primary-900:#113972;
+  --chart-cat-2:#176f46; --chart-cat-3:#d06c1e; --chart-cat-4:#c24f8a; --chart-cat-5:#a3830a;
+  --chart-on-1:#ffffff; --chart-on-2:#ffffff; --chart-on-3:#111111; --chart-on-4:#ffffff; --chart-on-5:#111111;
+}
+:root[data-palette="blue"][data-theme="dark"]{
+  --canvas:#0d0f13; --surface:#1d222a; --surface-shell:#14191e; --surface-sunken:#2a313b; --line:#303842;
+  --ink:#eff2f7; --ink-muted:#9ea6b1; --chart-hatch:#8e96a0;
+  --primary-100:#27354b; --primary-400:#88aee6; --primary-600:#246cd0; --primary-700:#347be1; --primary-800:#4b8eef; --primary-900:#113972;
+  --chart-cat-1:#5b96ee; --chart-cat-2:#3fae7a; --chart-cat-3:#de7d2e; --chart-cat-4:#d96fa6; --chart-cat-5:#bf9820; --chart-total:#b6d0f7;
+  --chart-on-1:var(--canvas); --chart-on-2:var(--canvas); --chart-on-3:var(--canvas); --chart-on-4:var(--canvas); --chart-on-5:var(--canvas);
+}
+
+/* ============ 2. Shell (ported from dashboard-shell.html) ============ */
+/* ---- Base ---- */
+body{margin:0;background:var(--canvas)}
+a{color:var(--brand)} a:hover{color:var(--brand-hover)}
+.bi-app{font-family:var(--font-sans);font-size:14px;line-height:20px;color:var(--ink);-webkit-font-smoothing:antialiased}
+.bi-app *,.bi-app *::before,.bi-app *::after{box-sizing:border-box}
+.bi-root{min-height:100vh;padding:var(--space-6);background:var(--canvas)}
+.bi-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+bdi{unicode-bidi:isolate}
+
+/* Icons: Lucide, inline SVG, 1.75 stroke, currentColor */
+.bi-ico{width:20px;height:20px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.bi-ico--sm{width:16px;height:16px}
+[dir="rtl"] .bi-ico--dir{transform:scaleX(-1)} /* directional icons only: arrow-up-right, log-out */
+
+/* ---- Layout ---- */
+.bi-frame{display:flex;flex-wrap:wrap;gap:var(--space-4);padding:var(--space-4);border-radius:var(--radius-xl);background:var(--surface);box-shadow:var(--shadow-frame);max-width:1680px;margin:0 auto}
+.bi-main{display:flex;flex-direction:column;gap:var(--space-4);flex:999 1 560px;min-width:0}
+.bi-well{display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-6) var(--space-5) var(--space-5);border-radius:var(--radius-lg);background:var(--surface-shell)}
+/* The shell's 4 equal columns, expressed on a 12-column track so components can also take
+   a third (col_span=4): col_span 3 = one shell column, 6 = bi-span-2, 12 = bi-span-4. */
+.bi-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--space-4)}
+.bi-grid > .bi-card{grid-column:span var(--span,6)}
+
+/* ---- Sidebar ---- */
+.bi-sidebar{display:flex;flex-direction:column;gap:var(--space-2);flex:1 1 var(--size-sidebar);padding:var(--space-6) 0 var(--space-4);border-radius:var(--radius-lg);background:var(--surface-shell)}
+.bi-wordmark{display:flex;align-items:center;gap:var(--space-2);padding:0 var(--space-6);font-size:20px;line-height:28px;font-weight:600;color:var(--ink)}
+.bi-nav{display:flex;flex-direction:column;gap:var(--space-1)}
+.bi-nav__section{margin:var(--space-6) 0 var(--space-2);padding:0 var(--space-6);font-size:11px;line-height:16px;font-weight:600;letter-spacing:.04em;color:var(--ink-muted)}
+.bi-nav__item{position:relative;display:flex;align-items:center;gap:var(--space-3);height:44px;padding:0 var(--space-6);font-size:15px;line-height:22px;font-weight:500;color:var(--ink-muted);text-decoration:none;transition:color .15s ease}
+.bi-nav__item:hover{color:var(--ink)}
+.bi-nav__item:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px;border-radius:var(--radius-sm)}
+.bi-nav__item[aria-current="page"]{color:var(--ink);font-weight:600}
+.bi-nav__item[aria-current="page"] .bi-ico{color:var(--brand)}
+.bi-nav__item[aria-current="page"]::before{content:"";position:absolute;inset-inline-start:0;top:8px;bottom:8px;width:4px;border-start-end-radius:var(--radius-xs);border-end-end-radius:var(--radius-xs);background:var(--brand)}
+
+/* ---- Top bar ---- */
+.bi-topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;padding:var(--space-4) var(--space-5);border-radius:var(--radius-lg);background:var(--surface-shell)}
+.bi-topbar__actions{display:flex;align-items:center;gap:var(--space-3)}
+.bi-search{display:flex;align-items:center;gap:var(--space-3);width:412px;max-width:100%;height:var(--control-lg);padding-inline:var(--space-4) var(--space-2);border-radius:var(--radius-full);background:var(--surface);color:var(--ink-muted)}
+.bi-search:focus-within{outline:2px solid var(--focus-ring);outline-offset:2px}
+.bi-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;color:var(--ink)}
+.bi-search input::placeholder{color:var(--ink-muted)}
+.bi-kbd{display:inline-flex;align-items:center;padding:2px var(--space-2);border-radius:var(--radius-sm);background:var(--surface-sunken);color:var(--ink);font-size:12px;line-height:16px;font-weight:500;font-family:inherit}
+.bi-user{display:flex;align-items:center;gap:var(--space-3);min-width:0}
+.bi-avatar{display:inline-grid;place-items:center;flex:none;width:var(--control-md);height:var(--control-md);border-radius:var(--radius-full);background:var(--primary-100);color:var(--brand);font-size:14px;font-weight:600}
+.bi-user__text{display:flex;flex-direction:column;min-width:0}
+.bi-user__name{font-size:16px;line-height:22px;font-weight:600}
+.bi-user__meta{font-size:13px;line-height:18px;color:var(--ink-muted)}
+
+/* ---- Page header ---- */
+.bi-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap}
+.bi-page-head__title{margin:0;font-size:32px;line-height:40px;font-weight:700}
+.bi-page-head__sub{margin:var(--space-1) 0 0;font-size:14px;line-height:20px;color:var(--ink-muted)}
+.bi-page-head__actions{display:flex;gap:var(--space-3);flex-wrap:wrap}
+
+/* ---- Buttons ---- */
+.bi-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);height:var(--control-lg);padding:0 var(--space-6);border:1.5px solid transparent;border-radius:var(--radius-full);font:inherit;font-size:15px;font-weight:500;line-height:1;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .15s ease}
+.bi-btn--sm{height:var(--control-sm);padding:0 var(--space-3);gap:var(--space-1);font-size:13px}
+.bi-btn--primary{background:var(--brand);color:var(--on-brand)}
+.bi-btn--primary:hover{background:var(--brand-hover);color:var(--on-brand)}
+.bi-btn--outline{background:var(--surface);color:var(--ink);border-color:var(--primary-900)}
+.bi-btn--outline:hover{background:var(--primary-100);color:var(--ink)}
+.bi-icon-btn{display:inline-grid;place-items:center;flex:none;width:var(--control-lg);height:var(--control-lg);border-radius:var(--radius-full);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;transition:background-color .15s ease}
+.bi-icon-btn:hover{background:var(--primary-100);color:var(--ink)}
+.bi-icon-btn--md{width:var(--control-md);height:var(--control-md)}
+.bi-icon-btn--light{background:var(--on-brand);border-color:transparent;color:var(--feature-start)}
+.bi-icon-btn--light:hover{background:var(--on-brand);color:var(--feature-start);opacity:.9}
+.bi-btn:focus-visible,.bi-icon-btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.bi-stat--featured .bi-icon-btn:focus-visible{outline-color:var(--primary-400)}
+.bi-btn:disabled,.bi-icon-btn:disabled{opacity:.45;pointer-events:none}
+
+/* ---- Badge ---- */
+.bi-badge{display:inline-flex;align-items:center;gap:var(--space-1);flex:none;height:20px;padding:0 var(--space-2);border-radius:var(--radius-xs);background:var(--surface-sunken);color:var(--ink);font-size:11px;line-height:14px;font-weight:500;white-space:nowrap}
+.bi-badge--success{background:var(--success-bg);color:var(--success-ink)}
+.bi-badge--warning{background:var(--warning-bg);color:var(--warning-ink)}
+.bi-badge--danger{background:var(--danger-bg);color:var(--danger-ink)}
+
+/* ---- Card (the widget shell) ---- */
+.bi-card{position:relative;display:flex;flex-direction:column;gap:var(--space-4);min-width:0;padding:var(--space-5);border-radius:var(--radius-lg);background:var(--surface);color:var(--ink)}
+.bi-card__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
+.bi-card__title{margin:0;font-size:17px;line-height:24px;font-weight:500}
+.bi-card__sub{margin:2px 0 0;font-size:12px;line-height:16px;color:var(--ink-muted)}
+.bi-card__body{flex:1;min-height:0}
+
+/* ---- KPI stat card ---- */
+.bi-stat{gap:var(--space-2)}
+.bi-stat__value{margin:var(--space-2) 0 0;font-size:44px;line-height:48px;font-weight:500;letter-spacing:-0.02em}
+.bi-stat__delta{margin:0;display:flex;align-items:center;gap:var(--space-2);font-size:12px;line-height:16px;color:var(--success-ink)}
+.bi-stat__delta--down{color:var(--danger-ink)}
+.bi-delta{display:inline-flex;align-items:center;gap:2px;height:16px;padding:0 4px;border:1px solid currentColor;border-radius:var(--radius-xs);font-size:10px;font-weight:600;line-height:1}
+.bi-delta svg{width:10px;height:10px}
+.bi-stat--featured{background:linear-gradient(225deg,var(--feature-start) 0%,var(--feature-end) 100%);color:var(--on-brand)}
+.bi-stat--featured .bi-stat__delta{color:var(--on-brand)}
+
+/* ---- Empty widget slot (layout placeholder, and the base of the "no data" state) ---- */
+.bi-slot{display:grid;place-items:center;height:240px;border-radius:var(--radius-md);background:var(--surface-shell);border:1.5px dashed var(--line);color:var(--ink-muted);font-size:12px;line-height:16px;text-align:center}
+.bi-slot--tall{height:300px}
+
+/* ---- Responsive ---- */
+@media (max-width:1180px){ .bi-grid > .bi-card{grid-column:span var(--span-md,12)} }
+@media (max-width:720px){
+  .bi-grid > .bi-card{grid-column:1 / -1}
+  .bi-search{width:auto;flex:1}
+  .bi-root{padding:var(--space-2)}
+}
+
+/* ============ 3. Framework additions ============ */
+html{scroll-behavior:smooth}
+.bi-app ul{margin:0;padding:0;list-style:none}
+.bi-app button{font:inherit}
+.bi-skip{position:absolute;inset-inline-start:var(--space-2);top:-64px;z-index:10;padding:var(--space-2) var(--space-3);border-radius:var(--radius-full);background:var(--brand);color:var(--on-brand);text-decoration:none}
+.bi-skip:focus{top:var(--space-2);color:var(--on-brand)}
+
+/* ---- Scrollbars in the primary colour (the page, tables, the menu panel) ---- */
+html::-webkit-scrollbar,.bi-app ::-webkit-scrollbar{width:12px;height:12px}
+html::-webkit-scrollbar-track,.bi-app ::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar-thumb,.bi-app ::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:var(--radius-full);background:var(--primary-600);background-clip:padding-box}
+html::-webkit-scrollbar-thumb:hover,.bi-app ::-webkit-scrollbar-thumb:hover{background:var(--primary-700);background-clip:padding-box}
+html::-webkit-scrollbar-corner,.bi-app ::-webkit-scrollbar-corner{background:transparent}
+/* Browsers without the selectors above (Firefox) take the standard properties. */
+@supports not selector(::-webkit-scrollbar){ html,.bi-app *{scrollbar-color:var(--primary-600) transparent;scrollbar-width:thin} }
+
+/* ---- Compact cards: less padding and a tighter head than the shell's defaults ---- */
+.bi-card{gap:var(--space-3);padding-block:var(--space-4)}
+
+/* ---- Sidebar: description + collapsible category groups ---- */
+.bi-wordmark{overflow-wrap:anywhere}
+.bi-sidebar__desc{margin:0;padding:0 var(--space-6);font-size:12px;line-height:16px;color:var(--ink-muted)}
+.bi-sidebar--sticky{position:sticky;top:var(--space-4);z-index:20;align-self:flex-start;max-height:calc(100vh - var(--space-8));overflow-y:auto}
+/* On a narrow screen the menu sits above the content: there it must scroll away. */
+.bi-frame.is-stacked .bi-sidebar--sticky{position:static;max-height:none;overflow-y:visible}
+.bi-nav__group{position:relative}
+.bi-nav__label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A category that has sections: its name is a link to the category's page (and opens
+   the list of sections); the round arrow button beside it opens and closes that list;
+   hover shows the list in a panel beside the menu. */
+.bi-nav__item--parent{padding-inline-end:calc(var(--space-4) + 28px + var(--space-1))}
+.bi-nav__group.is-hover > .bi-nav__item,
+.bi-nav__group.is-pinned > .bi-nav__item{color:var(--ink)}
+.bi-nav__chev{position:absolute;inset-block-start:8px;inset-inline-end:var(--space-4);display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--radius-full);background:transparent;color:var(--ink-muted);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.bi-nav__chev:hover{background:var(--primary-100);color:var(--ink)}
+.bi-nav__chev:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.bi-nav__group.is-pinned > .bi-nav__chev{color:var(--brand)}
+.bi-nav__group.is-pinned > .bi-nav__chev .bi-ico{transform:rotate(-90deg)}
+.bi-nav__sub{display:none;margin:0;padding:0;list-style:none}
+.bi-nav__subitem{position:relative;display:flex;align-items:center;gap:var(--space-2);min-height:var(--control-sm);padding-block:6px;padding-inline:var(--space-3);font-size:13px;line-height:18px;color:var(--ink-muted);text-decoration:none;transition:color .15s ease,background-color .15s ease}
+.bi-nav__subitem:hover{color:var(--ink)}
+.bi-nav__subitem.is-active{color:var(--ink);font-weight:600}
+.bi-nav__subitem:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px;border-radius:var(--radius-sm)}
+.bi-nav__sublabel{flex:1;min-width:0}
+/* Kept open by a click: the sections are listed under the category, along a hairline
+   that starts under the middle of the category icon. */
+.bi-nav__group.is-pinned > .bi-nav__sub{display:block;margin-block:0 var(--space-2);margin-inline:calc(var(--space-6) + 9px) var(--space-4);border-inline-start:1px solid var(--line)}
+.bi-nav__group.is-pinned > .bi-nav__sub .bi-nav__subitem{padding-inline-start:calc(10px + var(--space-3))}
+.bi-nav__group.is-pinned > .bi-nav__sub .bi-nav__subitem.is-active::before{content:"";position:absolute;inset-inline-start:-1px;inset-block:6px;width:2px;border-radius:var(--radius-full);background:var(--brand)}
+/* Shown by hover only: a pop-over beside the menu, so the menu itself never jumps
+   under the pointer. core.js sets its position. */
+.bi-nav__group.is-hover:not(.is-pinned) > .bi-nav__sub{display:block;position:fixed;z-index:40;inset-block-start:var(--fly-top,0);inset-inline-start:var(--fly-start,0);min-width:200px;max-width:280px;max-height:calc(100vh - var(--space-4));overflow-y:auto;padding:var(--space-2);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-pop)}
+.bi-nav__group.is-hover:not(.is-pinned) > .bi-nav__sub .bi-nav__subitem{border-radius:var(--radius-sm)}
+.bi-nav__group.is-hover:not(.is-pinned) > .bi-nav__sub .bi-nav__subitem:hover{background:var(--surface-shell)}
+.bi-nav__count{display:none}
+.bi-nav__empty{margin:0;display:none;padding:var(--space-2) var(--space-6);color:var(--ink-muted)}
+
+/* ---- Top bar: search extras, user picture ---- */
+.bi-search__count{flex:none;font-size:12px;line-height:16px;color:var(--ink-muted);white-space:nowrap}
+.bi-search__clear{display:none;place-items:center;flex:none;width:var(--control-sm);height:var(--control-sm);border:0;border-radius:var(--radius-full);background:transparent;color:var(--ink-muted);cursor:pointer;transition:background-color .15s ease}
+.bi-search__clear:hover{background:var(--primary-100);color:var(--ink)}
+.bi-search__clear:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.bi-search input::-webkit-search-cancel-button{display:none}
+.is-searching .bi-search__clear{display:inline-grid}
+.is-searching .bi-search .bi-kbd{display:none}
+.bi-avatar{overflow:hidden}
+.bi-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+/* The user chip keeps a little air from the top bar's edge. A long name gets the room it
+   needs: the search field gives way first (down to 220px), then the name wraps onto a
+   second and a third line. Only beyond that is it cut (the tooltip has the full name). */
+.bi-search{flex:1 1 220px;max-width:412px}
+@media (max-width:720px){ .bi-search{max-width:100%} }
+.bi-topbar__actions{min-width:0;gap:var(--space-4);padding-inline-end:var(--space-3)}
+.bi-user__name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:360px;overflow-wrap:anywhere}
+
+/* ---- Dark / light switch: a white pill like the search field, with the two options as
+   circles. The option in use wears the avatar's colours (primary-100 + brand). ---- */
+.bi-theme-switch{display:inline-flex;align-items:center;gap:2px;flex:none;height:var(--control-md);padding:4px;border:0;border-radius:var(--radius-full);background:var(--surface);color:var(--ink-muted);font:inherit;cursor:pointer}
+.bi-theme-switch__opt{display:inline-grid;place-items:center;width:var(--control-sm);height:var(--control-sm);border-radius:var(--radius-full);transition:background-color .15s ease,color .15s ease}
+.bi-theme-switch .bi-ico{width:18px;height:18px}
+.bi-theme-switch:hover .bi-theme-switch__opt{color:var(--ink)}
+.bi-theme-switch .bi-theme-switch__opt--light,
+:root[data-theme="dark"] .bi-theme-switch .bi-theme-switch__opt--dark{background:var(--primary-100);color:var(--brand)}
+:root[data-theme="dark"] .bi-theme-switch .bi-theme-switch__opt--light{background:transparent;color:var(--ink-muted)}
+:root[data-theme="dark"] .bi-theme-switch:hover .bi-theme-switch__opt--light{color:var(--ink)}
+.bi-theme-switch:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+
+/* ---- Pages (one per category), sections ---- */
+.bi-page{display:flex;flex-direction:column;gap:var(--space-6);min-width:0}
+.bi-page-head__meta{display:flex;gap:var(--space-2);flex-wrap:wrap}
+/* Data period / last update: icon, muted label, value in ink, on a white pill. */
+.bi-meta{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--control-sm);padding:var(--space-1) var(--space-3);border-radius:var(--radius-full);background:var(--surface);color:var(--ink-muted);font-size:13px;line-height:18px}
+.bi-meta .bi-ico{flex:none;width:16px;height:16px;color:var(--brand)}
+.bi-meta__value{color:var(--ink);font-weight:500}
+.bi-page-head--category .bi-page-head__title{font-size:24px;line-height:32px}
+.bi-section{display:flex;flex-direction:column;gap:var(--space-4);min-width:0}
+.bi-section__title{margin:0;font-size:20px;line-height:28px;font-weight:600}
+.bi-section__sub{margin:2px 0 0;font-size:14px;line-height:20px;color:var(--ink-muted)}
+.bi-page,.bi-section,[data-searchable]{scroll-margin-top:var(--space-4)}
+
+/* "pages" mode: the other pages stay laid out at full width but invisible, so their
+   charts are already drawn and searchable when the viewer switches to them. */
+.js body[data-category-mode="pages"] .bi-well{position:relative}
+.js body[data-category-mode="pages"]:not(.is-searching) .bi-page:not(.is-current){position:absolute;top:0;inset-inline:0;height:0;overflow:hidden;visibility:hidden}
+body[data-category-mode="pages"].is-searching .bi-page.search-empty{display:none}
+
+/* ---- Key takeaways ---- */
+.bi-takeaways{gap:var(--space-3)}
+.bi-takeaway{display:flex;align-items:flex-start;gap:var(--space-3)}
+.bi-takeaway .bi-badge{min-width:124px}
+.bi-takeaway .bi-badge .bi-ico{width:12px;height:12px}
+.bi-badge--info{background:var(--info-bg);color:var(--info-ink)}
+.bi-takeaway__text{flex:1;min-width:0}
+.bi-takeaway__text li + li{margin-top:2px}
+@media (max-width:720px){ .bi-takeaway{flex-direction:column;gap:var(--space-1)} }
+
+/* ---- Card extras ---- */
+.bi-card__head > div:first-child{flex:1 1 0;min-width:0}
+.bi-card__actions{display:flex;gap:2px;flex:none;margin-inline-end:calc(var(--space-1) * -1)}
+/* Card actions (copy, download): small and quiet until the pointer reaches them. */
+.bi-card-action{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border:0;border-radius:var(--radius-full);background:transparent;color:var(--ink-muted);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.bi-pdf-btn{display:inline-flex;align-items:center;gap:var(--space-1);flex:none;height:var(--control-md);padding:0 var(--space-3);border:0;border-radius:var(--radius-full);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background-color .15s ease}
+.bi-pdf-btn .bi-ico{width:18px;height:18px;color:var(--ink-muted)}
+.bi-pdf-btn:hover{background:var(--primary-100)}
+.bi-pdf-btn:hover .bi-ico{color:var(--brand)}
+.bi-pdf-btn:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.bi-print-head{display:none}
+.bi-card-action[hidden]{display:none}
+.bi-card-action .bi-ico{width:16px;height:16px}
+.bi-card-action:hover{background:var(--primary-100);color:var(--ink)}
+.bi-card-action:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.bi-card__actions:empty{display:none}
+/* "How is this calculated" (Component.explain): an info button, and one shared pop-over
+   that core.js fills from the card's hidden note and places next to the button. */
+.bi-card__actions--corner{position:absolute;z-index:1;inset-block-start:var(--space-3);inset-inline-end:var(--space-4);margin:0}
+.bi-card--corner > .bi-card__body > .bi-card__head{padding-inline-end:28px}
+.bi-card-info[aria-expanded="true"]{background:var(--primary-100);color:var(--brand)}
+.bi-stat--featured .bi-card-action{color:var(--on-brand)}
+.bi-stat--featured .bi-card-action:hover,
+.bi-stat--featured .bi-card-info[aria-expanded="true"]{background:var(--on-brand);color:var(--feature-start)}
+.bi-stat--featured .bi-card-action:focus-visible{outline-color:var(--primary-400)}
+.bi-info[hidden]{display:none}
+.bi-popover{position:fixed;z-index:55;box-sizing:border-box;width:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;padding:var(--space-3) var(--space-4) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-pop);color:var(--ink);font-family:var(--font-sans);font-size:13px;line-height:20px;direction:rtl;text-align:start}
+.bi-popover[hidden]{display:none}
+/* The info button opens its note on hover; a click does nothing, so no "hand" cursor. */
+.bi-card-info{cursor:help}
+.bi-info__title{margin:0 0 var(--space-1);font-size:14px;font-weight:600;color:var(--ink-brand)}
+.bi-info__label{margin:var(--space-3) 0 2px;font-size:11px;line-height:16px;font-weight:600;color:var(--ink-muted)}
+.bi-info__text{margin:0;overflow-wrap:anywhere}
+.bi-info__notes{margin:0;padding-inline-start:var(--space-4)}
+.bi-info__notes li + li{margin-top:2px}
+.bi-slot--auto{height:auto;min-height:120px;padding:var(--space-4)}
+
+/* ---- Actions menu (DashboardBuilder(actions_menu=True)): one round button in the top
+   bar that grows into a small menu. Button and menu are one surface: closed, it is
+   clipped to the button's circle; open, it takes the menu's size (core.js measures it
+   into --menu-w / --menu-h). The wrapper keeps the button's place in the top bar. ---- */
+.bi-actions{position:relative;flex:none;width:var(--control-md);height:var(--control-md)}
+.bi-actions__surface{position:absolute;z-index:45;inset-block-start:0;inset-inline-end:0;width:var(--control-md);height:var(--control-md);overflow:hidden;border-radius:20px;background:var(--surface);box-shadow:0 0 0 1px transparent;transition:width .28s cubic-bezier(.2,.8,.2,1),height .28s cubic-bezier(.2,.8,.2,1),border-radius .28s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease}
+.bi-actions.is-open .bi-actions__surface{width:var(--menu-w,224px);height:var(--menu-h,136px);border-radius:var(--radius-md);box-shadow:0 0 0 1px var(--line),var(--shadow-pop)}
+.bi-actions__inner{position:absolute;inset-block-start:0;inset-inline-end:0;width:max-content;min-width:224px}
+/* No room on the usual side (a narrow screen): the menu grows to the other side. */
+.bi-actions--flip .bi-actions__surface,.bi-actions--flip .bi-actions__inner{inset-inline-end:auto;inset-inline-start:0}
+.bi-actions--flip .bi-actions__head{flex-direction:row-reverse}
+.bi-actions__head{display:flex;align-items:center;justify-content:space-between;height:var(--control-md)}
+.bi-actions__title{padding-inline:var(--space-4);font-size:12px;line-height:16px;font-weight:500;color:var(--ink-muted);opacity:0;transition:opacity .12s ease}
+.bi-actions__toggle{position:relative;display:inline-grid;place-items:center;flex:none;width:var(--control-md);height:var(--control-md);padding:0;border:0;border-radius:var(--radius-full);background:transparent;color:var(--ink);cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.bi-actions__toggle:hover{background:var(--primary-100);color:var(--brand)}
+.bi-actions__toggle:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+.bi-actions__ico{grid-area:1 / 1;width:18px;height:18px;transition:opacity .18s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+.bi-actions__ico--close{opacity:0;transform:rotate(-90deg) scale(.6)}
+.bi-actions.is-open .bi-actions__ico--more{opacity:0;transform:rotate(90deg) scale(.6)}
+.bi-actions.is-open .bi-actions__ico--close{opacity:1;transform:none}
+.bi-actions__menu{display:flex;flex-direction:column;gap:2px;padding:var(--space-1) var(--space-2) var(--space-2);opacity:0;visibility:hidden;transition:opacity .1s ease,visibility 0s linear .1s}
+.bi-actions.is-open .bi-actions__title{opacity:1;transition:opacity .2s ease .08s}
+.bi-actions.is-open .bi-actions__menu{opacity:1;visibility:visible;transition:opacity .2s ease .08s,visibility 0s}
+.bi-actions__item{display:flex;align-items:center;gap:var(--space-3);width:100%;height:var(--control-md);padding:0 var(--space-3);border:0;border-radius:var(--radius-sm);background:transparent;color:var(--ink);font:inherit;font-size:14px;line-height:20px;text-align:start;white-space:nowrap;cursor:pointer;transition:background-color .15s ease}
+.bi-actions__item .bi-ico{width:18px;height:18px;color:var(--ink-muted);transition:color .15s ease}
+.bi-actions__item:hover,.bi-actions__item:focus-visible{background:var(--primary-100);outline:none}
+.bi-actions__item:hover .bi-ico,.bi-actions__item:focus-visible .bi-ico{color:var(--brand)}
+.bi-actions__item:focus-visible{box-shadow:inset 0 0 0 2px var(--focus-ring)}
+.bi-actions__label{flex:1;min-width:0}
+/* The small on / off switch at the end of the "dark mode" row. */
+.bi-actions__switch{position:relative;flex:none;width:32px;height:18px;border-radius:var(--radius-full);background:var(--line);box-shadow:inset 0 0 0 1px var(--ink-muted);transition:background-color .18s ease,box-shadow .18s ease}
+.bi-actions__switch::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;width:12px;height:12px;border-radius:var(--radius-full);background:var(--ink-muted);transition:inset-inline-start .18s ease,background-color .18s ease}
+.bi-actions__item[aria-checked="true"] .bi-actions__switch{background:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.bi-actions__item[aria-checked="true"] .bi-actions__switch::after{inset-inline-start:17px;background:var(--on-brand)}
+@media (prefers-reduced-motion:reduce){
+  .bi-actions__surface,.bi-actions__ico,.bi-actions__title,.bi-actions__menu,.bi-actions.is-open .bi-actions__title,.bi-actions.is-open .bi-actions__menu,.bi-actions__switch,.bi-actions__switch::after{transition:none}
+}
+
+/* ---- Overview page: one card per category (DashboardBuilder.add_overview).
+   The card's title is a link stretched over the whole card, so the card is one target
+   for the pointer and one stop for the keyboard. ---- */
+.bi-catcard{transition:box-shadow .15s ease}
+.bi-catcard__inner{display:flex;flex-direction:column;gap:var(--space-2);height:100%}
+.bi-catcard__top{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin-bottom:var(--space-1)}
+.bi-catcard__icon{display:inline-grid;place-items:center;flex:none;width:var(--control-md);height:var(--control-md);border-radius:var(--radius-md);background:var(--primary-100);color:var(--brand)}
+.bi-catcard__go{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.bi-catcard__title{margin:0;font-size:17px;line-height:24px;font-weight:500;overflow-wrap:anywhere}
+.bi-catcard__link{color:inherit;text-decoration:none;outline:none}
+.bi-catcard__link::after{content:"";position:absolute;inset:0;border-radius:var(--radius-lg)}
+.bi-catcard__link:focus-visible::after{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* The heading of a page opened from a card with the keyboard takes the focus, without a ring. */
+.bi-page-head__title[tabindex="-1"]:focus{outline:none}
+.bi-catcard__sub{margin:0;font-size:12px;line-height:16px;color:var(--ink-muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* The number and the list of sections sit at the bottom, so they line up along a row of cards. */
+.bi-catcard__metric{margin:auto 0 0;padding-top:var(--space-2);display:flex;align-items:baseline;flex-wrap:wrap;column-gap:var(--space-2)}
+.bi-catcard__value{font-size:28px;line-height:32px;font-weight:500;letter-spacing:-0.02em}
+.bi-catcard__label{font-size:12px;line-height:16px;color:var(--ink-muted)}
+.bi-catcard__sections{margin:auto 0 0;padding-top:var(--space-3);border-top:1px solid var(--line);font-size:12px;line-height:16px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bi-catcard__metric + .bi-catcard__sections{margin-top:var(--space-1)}
+.bi-catcard:hover{box-shadow:inset 0 0 0 1.5px var(--primary-400)}
+.bi-catcard:hover .bi-catcard__go,.bi-catcard:focus-within .bi-catcard__go{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+@media (prefers-reduced-motion:reduce){ .bi-catcard,.bi-catcard__go{transition:none} }
+
+/* ---- Search states (colour and opacity only) ---- */
+mark.search-mark{background:var(--warning-bg);color:var(--ink);border-radius:var(--radius-xs)}
+.is-searching [data-searchable]{transition:opacity .15s ease}
+.is-searching [data-searchable]:not(.search-hit){opacity:.25}
+.is-searching .bi-card.search-hit{outline:2px solid var(--primary-400);outline-offset:-2px}
+body[data-search-mode="hide"].is-searching [data-searchable]:not(.search-hit),
+body[data-search-mode="hide"].is-searching .search-empty{display:none}
+.is-searching .bi-nav__group.search-hidden,
+.is-searching .bi-nav__subrow.search-hidden{display:none}
+.is-searching .bi-nav__group > .bi-nav__sub,
+.is-searching .bi-nav__group.is-hover:not(.is-pinned) > .bi-nav__sub{display:block;position:static;min-width:0;max-width:none;max-height:none;overflow:visible;margin-block:0 var(--space-2);margin-inline:calc(var(--space-6) + 9px) var(--space-4);padding:0;border:0;border-inline-start:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.is-searching .bi-nav__sub .bi-nav__subitem{padding-inline-start:calc(10px + var(--space-3))}
+.is-searching .bi-nav__chev{visibility:hidden}
+.is-searching .bi-nav__count:not(:empty){display:inline-flex}
+.is-searching.search-none .bi-nav__empty{display:block}
+.flash{animation:bi-flash 1.2s ease-out 1}
+@keyframes bi-flash{0%,40%{outline:2px solid var(--focus-ring);outline-offset:2px}100%{outline:2px solid transparent;outline-offset:2px}}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} .flash{animation:none} }
+
+/* ---- Print / save as PDF ---- */
+@page{size:A4 landscape;margin:10mm}
+@media print{
+  html{scroll-behavior:auto}
+  body,.bi-root{background:var(--surface);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bi-root{padding:0;min-height:0}
+  /* A little smaller than on screen, so two rows of charts and their heading fit on a page. */
+  .bi-frame{display:block;padding:0;box-shadow:none;border-radius:0;max-width:none;zoom:.85}
+  .bi-sidebar,.bi-topbar,.bi-skip,.bi-card__actions,.bi-toast,.bi-tooltip,.bi-popover{display:none !important}
+  .bi-well{padding:0;background:var(--surface)}
+  /* Block layout: the browser splits it across pages row by row (a flex column moves whole sections). */
+  .bi-main,.bi-well,.bi-section{display:block !important}
+  .bi-page{position:static !important;height:auto !important;overflow:visible !important;visibility:visible !important;display:block !important}
+  .bi-well > * + *,.bi-page > * + *{margin-top:var(--space-5)}
+  .bi-section > * + *{margin-top:var(--space-4)}
+  .bi-print-head{display:block;margin:0;font-size:13px;line-height:18px;font-weight:600;color:var(--ink-muted)}
+  .bi-print-head + .bi-page{margin-top:var(--space-2)}
+  body[data-category-mode="pages"] .bi-page + .bi-page{break-before:page}
+  .bi-page-head,.bi-section__head{break-inside:avoid;break-after:avoid}
+  .bi-card{break-inside:avoid}
+  .bi-catcard__go{display:none}
+  .bi-card:not(.bi-stat--featured){background:var(--surface-shell)}
+  .bi-grid > .bi-card{grid-column:span var(--span,6) !important}
+  .is-searching [data-searchable]:not(.search-hit){opacity:1 !important;display:revert !important}
+  .is-searching .search-empty{display:revert !important}
+  mark.search-mark{background:transparent}
+}
