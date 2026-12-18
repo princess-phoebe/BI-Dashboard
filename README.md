@@ -69,6 +69,7 @@ the viewer's machine.
 | `assets/chart_kit.js` | Shared chart parts: tooltip, legend, copy as image, Excel export. |
 | `assets/charts_basic.js` | Drawing code for the `charts_basic.py` components. |
 | `assets/charts_advanced.js` | Drawing code for the `charts_advanced.py` components. |
+| `assets/backdrop.js` | The moving water background behind the frame (`DashboardBuilder(backdrop="water")`). |
 | `assets/fonts/` | Heebo (SIL Open Font License, see `OFL.txt`), embedded into every dashboard. |
 | `tests/` | `python -m unittest discover -s tests -v` |
 
@@ -97,6 +98,7 @@ dash = DashboardBuilder(
     pdf_button=False,                 # True: an "export to PDF" button in the top bar
     actions_menu=False,               # True: one button that opens a menu, instead of a button per action
     animate=True,                     # False: no entrance animation
+    backdrop="water",                 # "plain": a flat background instead of the moving water
     embed_font=True,                  # False: rely on a Heebo font installed on the viewer's machine
 )
 dash.set_takeaways(positive="...", attention="...", next_step="...")   # executive summary
@@ -397,6 +399,14 @@ only: `stacked_bar_100_chart`. A ranking or long category names: `horizontal_bar
   are drawn (under a second). It plays once per visit to a category, so returning to a
   category plays it again. It is skipped for viewers whose system
   asks for reduced motion, and `DashboardBuilder(animate=False)` turns it off for all.
+* Water backdrop behind the frame: soft light ripples, like sunlight on the floor of a
+  pool, in a greyed pastel of the palette's colour (quieter in the dark theme). It is
+  drawn by `assets/backdrop.js` with the browser's WebGL, offline, at a third of the
+  screen's size and about 30 frames a second, and pauses while the tab is hidden. It
+  stands still for viewers whose system asks for reduced motion and is never printed;
+  without WebGL the same colour shows, flat. Its two colours are the `--backdrop-base`
+  and `--backdrop-light` tokens in `dashboard.css`. `DashboardBuilder(backdrop="plain")`
+  keeps the flat grey background.
 * Info button on cards that have `.explain(...)`: hovering it shows the explanation. And
   the toggle of `switchable` cards.
 

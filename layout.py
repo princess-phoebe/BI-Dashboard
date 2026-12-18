@@ -77,7 +77,10 @@ FONT_FILES = (
 )
 CSS_FILES: Tuple[str, ...] = ("dashboard.css", "charts.css")
 #: JS files are inlined in this order; files that do not exist yet are skipped.
-JS_FILES: Tuple[str, ...] = ("core.js", "chart_kit.js", "charts_basic.js", "charts_advanced.js")
+JS_FILES: Tuple[str, ...] = ("core.js", "chart_kit.js", "charts_basic.js", "charts_advanced.js", "backdrop.js")
+
+#: Backgrounds behind the dashboard's frame: DashboardBuilder(backdrop=...).
+BACKDROPS: Tuple[str, ...] = ("water", "plain")
 
 # The primary colours a dashboard can be built in: DashboardBuilder(palette=...).
 # "green" is the design system's own colour; the others are defined in part 1c of
@@ -641,6 +644,13 @@ class DashboardBuilder:
             count up, bars grow and lines are drawn. It plays once per visit to a
             category page (returning to a category plays it again). ``False`` turns it
             off. It is also skipped for viewers whose system asks for reduced motion.
+        backdrop: The background behind the dashboard's frame. ``"water"`` (the
+            default) shows soft light ripples, like sunlight on the floor of a pool, in a
+            greyed pastel of the palette's colour (a quieter version in the dark theme).
+            It moves slowly, stands still for viewers whose system asks for reduced
+            motion, and is never printed. It is drawn by ``assets/backdrop.js`` with
+            the browser's WebGL, offline; where WebGL is missing the same colour shows
+            without the ripples. ``"plain"`` keeps the flat grey background.
         show_generated_at: Show the "updated at" chip in the page header.
         generated_at: Override the timestamp (defaults to the time ``build`` runs).
         embed_font: Embed the Heebo font files from ``assets/fonts`` into the HTML
@@ -667,6 +677,7 @@ class DashboardBuilder:
         pdf_button: bool = False,
         actions_menu: bool = False,
         animate: bool = True,
+        backdrop: str = "water",
         show_generated_at: bool = True,
         generated_at: Optional[_dt.datetime] = None,
         embed_font: bool = True,
@@ -679,6 +690,8 @@ class DashboardBuilder:
             raise ValueError("theme='dark' / 'auto' cannot be combined with dark_mode=False.")
         if dark_tokens and not dark_mode:
             raise ValueError("dark_tokens cannot be combined with dark_mode=False.")
+        if backdrop not in BACKDROPS:
+            raise ValueError(f"backdrop must be one of {', '.join(BACKDROPS)} (got {backdrop!r}).")
         if search_mode not in ("dim", "hide"):
             raise ValueError(f"search_mode must be 'dim' or 'hide' (got {search_mode!r}).")
         if category_mode not in ("pages", "scroll"):
@@ -699,6 +712,7 @@ class DashboardBuilder:
         self.pdf_button = bool(pdf_button)
         self.actions_menu = bool(actions_menu)
         self.animate = bool(animate)
+        self.backdrop = backdrop
         self.show_generated_at = show_generated_at
         self.generated_at = generated_at
         self.embed_font = embed_font
@@ -890,6 +904,7 @@ class DashboardBuilder:
             search_mode=self.search_mode,
             category_mode=self.category_mode,
             animate="on" if self.animate else "off",
+            backdrop=self.backdrop,
             css=css,
             font_css=_font_face_css() if self.embed_font else "",
             sidebar=self._render_sidebar(nav_html, show_description=pages_mode),
@@ -1387,7 +1402,7 @@ _PAGE_TEMPLATE = """<!DOCTYPE html>
 {css}
 </style>
 </head>
-<body data-search-mode="{search_mode}" data-category-mode="{category_mode}" data-animate="{animate}">
+<body data-search-mode="{search_mode}" data-category-mode="{category_mode}" data-animate="{animate}" data-backdrop="{backdrop}">
 <div class="bi-app bi-root" dir="rtl" lang="he">
 <a class="bi-skip" href="#main">דילוג לתוכן</a>
 <div class="bi-frame">

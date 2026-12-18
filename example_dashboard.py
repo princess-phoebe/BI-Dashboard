@@ -187,6 +187,7 @@ def build_dashboard(activity: pd.DataFrame, cohorts: pd.DataFrame) -> DashboardB
         actions_menu=True,              # one button that opens a menu with the dark / light switch and the PDF
                                         # export, instead of a button for each in the top bar (default: False)
         animate=True,                   # entrance animation: numbers count up, bars grow, lines are drawn
+        backdrop="water",               # behind the frame: "water" (slow light ripples in the palette's colour) | "plain"
         show_generated_at=True,         # the "updated at" chip in the page header
         generated_at=None,              # a fixed datetime for that chip; None -> the time of the build
         embed_font=True,                # embed the Heebo font into the file (about 60 KB)

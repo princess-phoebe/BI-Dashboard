@@ -50,6 +50,11 @@
   --heat-low:var(--primary-100); --heat-high:var(--primary-800); --heat-ink:var(--ink); --heat-ink-strong:var(--on-brand);
   /* Text on a tile of each chart colour (treemap). */
   --chart-on-1:#ffffff; --chart-on-2:#ffffff; --chart-on-3:#111111; --chart-on-4:#ffffff; --chart-on-5:#111111;
+  /* Water backdrop (DashboardBuilder(backdrop="water")): a greyed pastel of the primary
+     colour, with near-white light ripples. Derived from the ramp, so every palette has its own. */
+  --backdrop-tint:color-mix(in oklab,var(--primary-400) 55%,#8e9396);
+  --backdrop-base:color-mix(in oklab,var(--backdrop-tint) 38%,#f3f3f4);
+  --backdrop-light:color-mix(in oklab,var(--primary-100) 25%,#ffffff);
 }
 
 /* ============ 1b. Dark theme (framework addition) ============
@@ -82,6 +87,9 @@
   --chart-on-1:var(--canvas); --chart-on-2:var(--canvas); --chart-on-3:var(--canvas); --chart-on-4:var(--canvas); --chart-on-5:var(--canvas);
   /* shadows */
   --shadow-frame:0 24px 48px -16px rgba(0,0,0,0.55); --shadow-pop:0 6px 16px rgba(0,0,0,0.45);
+  /* water backdrop: quiet ripples a few steps above the canvas */
+  --backdrop-base:color-mix(in oklab,var(--backdrop-tint) 14%,var(--canvas));
+  --backdrop-light:color-mix(in oklab,var(--backdrop-tint) 42%,var(--canvas));
 }
 /* Brand-filled controls keep a deep fill in the dark theme, so white text stays readable. */
 :root[data-theme="dark"] .bi-btn--primary,
@@ -333,7 +341,7 @@ html::-webkit-scrollbar-corner,.bi-app ::-webkit-scrollbar-corner{background:tra
 .bi-search input::-webkit-search-cancel-button{display:none}
 .is-searching .bi-search__clear{display:inline-grid}
 .is-searching .bi-search .bi-kbd{display:none}
-.bi-avatar{overflow:hidden}
+.bi-avatar{overflow:hidden;box-shadow:0 0 0 2px var(--surface-shell),0 0 0 4px color-mix(in oklab,var(--primary-400) 70%,transparent)}
 .bi-avatar img{display:block;width:100%;height:100%;object-fit:cover}
 /* The user chip keeps a little air from the top bar's edge. A long name gets the room it
    needs: the search field gives way first (down to 220px), then the name wraps onto a
@@ -505,9 +513,19 @@ body[data-search-mode="hide"].is-searching .search-empty{display:none}
 
 /* ---- Print / save as PDF ---- */
 @page{size:A4 landscape;margin:10mm}
+/* ---- Water backdrop (DashboardBuilder(backdrop="water"); drawn by backdrop.js) ----
+   The canvas sits fixed behind the page. Until it draws, or without WebGL, the page
+   shows the backdrop's base colour. The frame gets a little more room to show it. */
+body[data-backdrop="water"]{background:var(--backdrop-base)}
+body[data-backdrop="water"] .bi-root{position:relative;z-index:1;padding:var(--space-10);background:transparent}
+.bi-backdrop{position:fixed;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none}
+@media (max-width:720px){ body[data-backdrop="water"] .bi-root{padding:var(--space-2)} }
+
 @media print{
   html{scroll-behavior:auto}
   body,.bi-root{background:var(--surface);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bi-backdrop{display:none !important}
+  body[data-backdrop="water"],body[data-backdrop="water"] .bi-root{background:var(--surface);padding:0}
   .bi-root{padding:0;min-height:0}
   /* A little smaller than on screen, so two rows of charts and their heading fit on a page. */
   .bi-frame{display:block;padding:0;box-shadow:none;border-radius:0;max-width:none;zoom:.85}

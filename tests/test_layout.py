@@ -390,6 +390,16 @@ class ViewerOptionTests(unittest.TestCase):
         self.assertIn('data-animate="on"', _one_section(placeholder("כרטיס")))
         self.assertIn('data-animate="off"', _one_section(placeholder("כרטיס"), animate=False))
 
+    def test_water_backdrop_is_on_by_default_and_can_be_turned_off(self) -> None:
+        water = _one_section(placeholder("כרטיס"))
+        self.assertIn('data-backdrop="water"', water)
+        self.assertIn("--backdrop-base", water)
+        self.assertIn("getContext('webgl'", water)  # assets/backdrop.js is inlined
+        self.assertIsNone(EXTERNAL_REF.search(water))
+        self.assertIn('data-backdrop="plain"', _one_section(placeholder("כרטיס"), backdrop="plain"))
+        with self.assertRaises(ValueError):
+            DashboardBuilder("x", backdrop="waves")
+
     def test_kpi_cards_line_up_next_to_cards_with_a_target(self) -> None:
         html = _one_section(kpi_card("עם יעד", 5, target=8), kpi_card("בלי יעד", 6), placeholder("גרף"))
         self.assertEqual(html.count('class="bi-card bi-stat bi-stat--no-target"'), 1)
